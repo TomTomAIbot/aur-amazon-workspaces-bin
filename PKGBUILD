@@ -52,9 +52,11 @@ prepare() {
   sed -i 's/workspacesclientdcv/workspacesclient/g' \
     deb/usr/share/workspacesclient/extensions/com.amazon.dcv.webrtc.extension.manifest.json 2>/dev/null || true
   glib-compile-schemas deb/usr/share/workspacesclient/schemas
-  local cache="$lib/gdk-pixbuf-2.0/2.10.0/loaders.cache"
-  GDK_PIXBUF_MODULEDIR="$lib/gdk-pixbuf-2.0/2.10.0/loaders" gdk-pixbuf-query-loaders \
-    | sed "s|${srcdir}/deb||" > "$cache"
+  # As in the postinst: list loaders explicitly (gdk-pixbuf 2.44 ignores GDK_PIXBUF_MODULEDIR
+  # here) and expose bundled libs such as libjpeg.so.62 so every loader registers.
+  local pixbuf="$lib/gdk-pixbuf-2.0/2.10.0"
+  LD_LIBRARY_PATH="$lib" gdk-pixbuf-query-loaders "$pixbuf"/loaders/*.so \
+    | sed "s|${srcdir}/deb||" > "$pixbuf/loaders.cache"
 
   sed -i 's/^Exec=workspacesclient/Exec=workspacesclient-wrapper/' \
     deb/usr/share/applications/com.amazon.workspacesclient.desktop

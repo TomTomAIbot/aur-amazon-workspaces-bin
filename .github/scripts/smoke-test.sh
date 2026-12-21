@@ -18,6 +18,14 @@ if [ -n "$missing" ]; then
 fi
 echo 'PASS every bundled ELF resolves its libraries'
 
+loaders=$lib/gdk-pixbuf-2.0/2.10.0
+unregistered=$(for so in "$loaders"/loaders/*.so; do grep -qF "\"$so\"" "$loaders/loaders.cache" || echo "$so"; done)
+if [ -n "$unregistered" ]; then
+  printf 'FAIL image loaders missing from loaders.cache:\n%s\n' "$unregistered"
+  exit 1
+fi
+echo 'PASS every bundled image loader is registered'
+
 result=$(runuser -u "$user" -- env -i HOME="$(getent passwd "$user" | cut -d: -f6)" PATH=/usr/bin:/bin \
   xvfb-run -a -s '-screen 0 1600x1000x24' bash -c '
     workspacesclient-wrapper >/tmp/ws-smoke.log 2>&1 & pid=$!
