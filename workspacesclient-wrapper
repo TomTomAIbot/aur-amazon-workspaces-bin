@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# Work around "white box" issues in the startup dialog
+export WEBKIT_DISABLE_DMABUF_RENDERER=1
+
+exec workspacesclient "$@"
